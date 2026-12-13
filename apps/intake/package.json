@@ -2,6 +2,7 @@
   "name": "intake",
   "type": "module",
   "private": true,
+  "license": "GPL-3.0-only",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",

@@ -215,6 +215,11 @@ apps/
 - SMTP
 - JSON-based local storage
 
----
+## License
 
-Developed by [HolymezoDEV](https://github.com/HolymezoDEV)
+MezoHelpdesk is licensed under the [GNU General Public License, version 3](https://www.gnu.org/licenses/gpl-3.0.html) (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full text.
+
+## Contributors
+
+- [HolymezoDEV](https://github.com/HolymezoDEV) — Project creator and maintainer
+- [Codex](https://github.com/codex) — README, screenshots, and license setup
