@@ -20,6 +20,20 @@ The team portal is based on the [Nuxt UI Dashboard Template](https://github.com/
 - Team management
 - Configurable mail server settings
 
+## 📸 Screenshots
+
+### Team Dashboard
+
+![Ticket counts by status, daily ticket volume, and queue activity in the team portal](docs/screenshots/team-dashboard.png)
+
+### Public Ticket Form
+
+![Customer support form with contact details, topic, subject, and message fields](docs/screenshots/ticket-form.png)
+
+### Team Sign-In
+
+![Team sign-in page with email and password fields and a language selector](docs/screenshots/sign-in.png)
+
 ## 🚀 Getting Started
 
 ### Team Portal
