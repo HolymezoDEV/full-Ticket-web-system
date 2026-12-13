@@ -1,48 +1,69 @@
-# Holymezo MezoHelpdesk
+Holymezo MezoHelpdesk
+Two Nuxt 4 applications: the team portal running on port 3000 and the public support page running on port 3001. The portal is based on the Nuxt UI dashboard template (nuxt-ui-templates/dashboard, Nuxt UI v4) and uses the colors and design tokens from the shadcn preset b1Yo1b01Q.
+Getting Started
+In the first terminal, run:
+cd apps/portal
+corepack pnpm install
+corepack pnpm dev --host 127.0.0.1 --port 3000
+In a second terminal, run:
+cd apps/intake
+corepack pnpm install
+corepack pnpm dev --host 127.0.0.1 --port 3001
+Team Portal: http://127.0.0.1:3000
+Ticket Form: http://127.0.0.1:3001
+Ticket Workflow
+The public support page submits requests to its own Nuxt server, which forwards them server-side to the portal's POST /api/public/v1/tickets endpoint.
 
-Zwei Nuxt-4-Anwendungen: das Team-Portal auf Port 3000 und die öffentliche Supportseite auf Port 3001. Das Portal basiert auf der Nuxt-UI-Dashboard-Vorlage (`nuxt-ui-templates/dashboard`, Nuxt UI v4) mit den Farb- und Formwerten des shadcn-Presets `b1Yo1b01Q`.
+The portal stores incoming requests in apps/portal/.data/tickets.json. The GET /api/tickets endpoint reads from the same file to populate the team inbox.
 
-## Lokal starten
+Customers receive a randomly generated personal access token. Only its SHA-256 hash is stored. The personal access link allows customers to view their ticket history and send additional messages. API access is validated using the token, which is never exposed through the team API.
+[!WARNING]
+File-based storage is intended for local development and a single, continuously running Node.js server. Before deploying to production or running multiple instances, migrate to a shared database such as Supabase or PostgreSQL.
 
-Im ersten Terminal:
+The team interface in this local version does not yet include authentication or role-based access control. Do not deploy it publicly.
 
-    cd apps/portal
-    corepack pnpm install
-    corepack pnpm dev --host 127.0.0.1 --port 3000
+Email
+Ticket data is saved even when email delivery is not configured. An email is only marked as sent once Resend has successfully accepted it.
 
-In einem zweiten Terminal:
+Add the following environment variables to apps/portal/.env. The sender domain must be verified with Resend.
+RESEND_API_KEY=
+MAIL_FROM=
+SUPPORT_EMAIL=
+NUXT_PUBLIC_INTAKE_URL=http://127.0.0.1:3001
+SUPPORT_EMAIL receives notifications whenever customers send messages.
 
-    cd apps/intake
-    corepack pnpm install
-    corepack pnpm dev --host 127.0.0.1 --port 3001
+For the separate intake application, NUXT_TICKET_API_URL can be configured in apps/intake/.env. By default, it points to port 3000 in local development.
+Authentication
+When accessing the portal for the first time, users are redirected to the registration page.
 
-Portal: http://127.0.0.1:3000 · Ticketformular: http://127.0.0.1:3001
+The first registered account is automatically assigned the Admin role. All subsequent accounts receive the Agent role.
 
-## Ticketfluss
+Under Settings → Team, administrators can:
+- Disable self-registration
+- Manage user roles
+- Remove user accounts
+User accounts are stored in apps/portal/.data/users.json, with passwords securely hashed using scrypt.
+Mail Server
+Email delivery can be configured under Settings → Mail Server. This section is available to administrators only.
 
-Die öffentliche Seite sendet ihre Anfrage an ihren eigenen Nuxt-Server. Dieser leitet sie serverseitig an POST /api/public/v1/tickets des Portals weiter. Das Portal speichert die Anfrage in apps/portal/.data/tickets.json; GET /api/tickets liest dieselbe Datei für den Posteingang. Kund:innen erhalten einen zufälligen persönlichen Zugangstoken. Gespeichert wird nur dessen SHA-256-Hash. Der Link öffnet den Verlauf und erlaubt weitere Nachrichten. Der API-Zugang wird über den Token geprüft; der Token wird nicht an das Team-API ausgegeben.
+Supported delivery methods include:
+- SMTP with built-in configuration presets for Gmail, Outlook, IONOS, and Strato
+- Resend
+Clicking Send Test Email sends a test message to the administrator's own email address.
 
-Die Dateiablage ist für lokale Entwicklung und einen einzelnen dauerhaft laufenden Node-Server gedacht. Vor einem Mehrinstanz- oder Produktionsbetrieb muss der Speicher auf eine gemeinsame Datenbank wie Supabase/Postgres umgestellt werden. Die Teamoberfläche hat in diesem lokalen Stand noch keine Anmeldung oder Rollenprüfung; daher nicht öffentlich deployen.
+Mail server settings are stored in apps/portal/.data/mail-settings.json and take precedence over the values defined in .env.
+Interface and Theme
+The theme is configured in apps/portal/app/app.config.ts and apps/portal/app/assets/css/main.css.
+Property	Value
+Primary color	Blue
+Neutral color	Mauve
+Font	Inter
+Border radius	0.625rem
+Button cursor	Pointer
+shadcn preset	b1Yo1b01Q
+Style	base-nova
 
-## E-Mail
 
-Die Ticketdaten werden auch dann gespeichert, wenn kein Mailzugang konfiguriert ist. Eine E-Mail wird nur als gesendet ausgewiesen, wenn Resend sie erfolgreich annimmt. In apps/portal/.env die folgenden Werte eintragen (Absenderdomain muss bei Resend verifiziert sein):
+The design matches the shadcn preset b1Yo1b01Q using the base-nova style.
 
-    RESEND_API_KEY=
-    MAIL_FROM=
-    SUPPORT_EMAIL=
-    NUXT_PUBLIC_INTAKE_URL=http://127.0.0.1:3001
-
-SUPPORT_EMAIL erhält Benachrichtigungen zu Kundennachrichten. Für die getrennte Intake-App kann NUXT_TICKET_API_URL in apps/intake/.env gesetzt werden; lokal zeigt der Standardwert auf Port 3000.
-
-## Anmeldung
-
-Beim ersten Aufruf des Portals wird man zur Registrierung geleitet. Das erste Konto wird Admin, alle weiteren Agent. Admins können unter Einstellungen → Team die Selbstregistrierung sperren, Rollen ändern und Konten entfernen. Konten liegen in apps/portal/.data/users.json (Passwörter als scrypt-Hash).
-
-## Mailserver
-
-Unter Einstellungen → Mailserver (nur Admins) wird der Versand eingerichtet: SMTP (mit Vorlagen für Gmail, Outlook, IONOS, Strato) oder Resend. Mit „Testmail senden“ geht eine Mail an die eigene Adresse. Die Werte liegen in apps/portal/.data/mail-settings.json und haben Vorrang vor der .env.
-
-## Oberfläche und Theme
-
-Das Theme steht in apps/portal/app/app.config.ts (primary: blue, neutral: mauve) und apps/portal/app/assets/css/main.css (Schrift Inter, Radius 0.625rem, Zeiger-Cursor auf Buttons). Das entspricht dem shadcn-Preset `b1Yo1b01Q` (Stil base-nova). Der Befehl `shadcn init --template vite` selbst erzeugt ein React-Projekt und lässt sich in Nuxt nicht verwenden; deshalb wurden nur seine Werte übernommen.
+The shadcn init --template vite command generates a React project and cannot be used directly with Nuxt. Its design tokens have therefore been manually adapted for Nuxt UI.
